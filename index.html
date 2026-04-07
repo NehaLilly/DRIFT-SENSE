@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriftSense — Behavioral Drift Detection</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+    <div class="nav-inner">
+        <div class="logo">Drift<span>Sense</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+            <li><a href="#" class="nav-link" data-page="dashboard">Dashboard</a></li>
+            <li><a href="#" class="nav-link" data-page="about">About</a></li>
+        </ul>
+        <div class="nav-tag">ML Research</div>
+    </div>
+</nav>
+
+<!-- ═══════════ HOME ═══════════ -->
+<section id="home" class="page active">
+
+    <div class="hero-wrapper">
+        <div class="hero-left">
+            <div class="hero-eyebrow"><span class="dot"></span> SDG 3 · Mental Health · ML</div>
+            <h1 class="hero-title">Detect your <em>Behavioral<br>Drift</em> before it<br>detects you.</h1>
+            <p class="hero-sub">DriftSense passively monitors micro-changes in your smartphone usage patterns using Isolation Forests, Autoencoders & KMeans — no labels, no cameras, no content.</p>
+            <div class="hero-actions">
+                <a href="#" class="btn-primary" data-page="dashboard">Open Dashboard</a>
+                <a href="#" class="btn-ghost" data-page="about">Read Research →</a>
+            </div>
+        </div>
+
+        <div class="hero-right">
+            <div class="chart-frame">
+                <div class="chart-label">7-day Pattern</div>
+                <canvas id="heroChart" height="200"></canvas>
+                <div class="chart-badges">
+                    <span class="badge stable">🟢 Stable</span>
+                    <span class="badge drift">🔴 Drift Zone</span>
+                </div>
+            </div>
+            <div class="float-card fc1">
+                <div class="fc-icon">🧠</div>
+                <div class="fc-info">
+                    <div class="fc-title">Autoencoder</div>
+                    <div class="fc-val">Error ↓ 0.04</div>
+                </div>
+            </div>
+            <div class="float-card fc2">
+                <div class="fc-icon">📊</div>
+                <div class="fc-info">
+                    <div class="fc-title">Isolation Forest</div>
+                    <div class="fc-val">5% anomalies</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feature-strip">
+        <div class="feat">
+            <div class="feat-num">01</div>
+            <h3>Privacy First</h3>
+            <p>Only metadata — timestamps, durations, switching rates. Zero content, zero names.</p>
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat">
+            <div class="feat-num">02</div>
+            <h3>Unsupervised ML</h3>
+            <p>Learns your unique behavioral baseline. No labels, no judgements, just patterns.</p>
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat">
+            <div class="feat-num">03</div>
+            <h3>3-Model Ensemble</h3>
+            <p>Isolation Forest + Autoencoder + KMeans for robust, multi-signal drift detection.</p>
+        </div>
+        <div class="feat-divider"></div>
+        <div class="feat">
+            <div class="feat-num">04</div>
+            <h3>Persistent Signals</h3>
+            <p>Filters one-off anomalies. Only flags drift that persists across multiple features.</p>
+        </div>
+    </div>
+
+</section>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<section id="dashboard" class="page">
+    <div class="dash-wrapper">
+
+        <div class="dash-header">
+            <h2>Behavior <em>Dashboard</em></h2>
+            <p>Upload your CSV dataset and get instant ML-powered behavioral analysis</p>
+        </div>
+
+        <!-- Upload State -->
+        <div id="uploadState" class="upload-zone">
+            <div class="upload-inner" id="dropZone">
+                <div class="upload-icon">📂</div>
+                <h3>Upload Your Dataset</h3>
+                <p>Drop a CSV file here or click to browse.<br>Expected columns: User ID, Age, App Usage Time (min/day), Screen On Time (hours/day), Data Usage (MB/day), Number of Apps Installed</p>
+                <label class="btn-primary upload-btn" for="csvFile">Choose CSV File</label>
+                <input type="file" id="csvFile" accept=".csv" hidden>
+                <div class="or-demo">— or —</div>
+                <button class="btn-ghost" onclick="loadSyntheticData()">Use Synthetic Demo Data</button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingState" class="loading-state" style="display:none">
+            <div class="loader-ring"></div>
+            <p id="loadingText">Processing dataset…</p>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div id="dashContent" style="display:none">
+
+            <!-- Status Banner -->
+            <div class="status-banner" id="statusBanner">
+                <div class="status-orb" id="statusOrb"></div>
+                <div class="status-info">
+                    <div class="status-label" id="statusLabel">—</div>
+                    <div class="status-desc" id="statusDesc">—</div>
+                </div>
+                <div class="status-score">
+                    <div class="score-val" id="scoreVal">—</div>
+                    <div class="score-lbl">Stability Score</div>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="mc-icon">🎯</div>
+                    <div class="mc-label">Stability Score</div>
+                    <div class="mc-val" id="m_stability">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="mc-icon">🌊</div>
+                    <div class="mc-label">Drift Ratio</div>
+                    <div class="mc-val" id="m_drift">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="mc-icon">⏱️</div>
+                    <div class="mc-label">Avg Duration</div>
+                    <div class="mc-val" id="m_duration">—</div>
+                </div>
+                <div class="metric-card">
+                    <div class="mc-icon">📱</div>
+                    <div class="mc-label">Avg Sessions</div>
+                    <div class="mc-val" id="m_sessions">—</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h4>Usage Trend</h4>
+                        <span class="chart-tag">Line</span>
+                    </div>
+                    <canvas id="usageChart" height="160"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h4>Anomaly Score Timeline</h4>
+                        <span class="chart-tag">Threshold</span>
+                    </div>
+                    <canvas id="anomalyChart" height="160"></canvas>
+                </div>
+            </div>
+
+            <!-- Model Outputs -->
+            <h3 class="section-title">Model Insights</h3>
+            <div class="models-row">
+
+                <div class="model-card">
+                    <div class="model-header">
+                        <span class="model-icon">🌲</span>
+                        <span class="model-name">Isolation Forest</span>
+                    </div>
+                    <div class="model-stat" id="iso_stat">—</div>
+                    <div class="model-bar-wrap">
+                        <div class="model-bar" id="iso_bar"></div>
+                    </div>
+                    <p class="model-desc" id="iso_desc">—</p>
+                </div>
+
+                <div class="model-card">
+                    <div class="model-header">
+                        <span class="model-icon">🤖</span>
+                        <span class="model-name">Autoencoder</span>
+                    </div>
+                    <div class="model-stat" id="ae_stat">—</div>
+                    <div class="model-bar-wrap">
+                        <div class="model-bar" id="ae_bar"></div>
+                    </div>
+                    <p class="model-desc" id="ae_desc">—</p>
+                </div>
+
+                <div class="model-card">
+                    <div class="model-header">
+                        <span class="model-icon">🔵</span>
+                        <span class="model-name">KMeans Clustering</span>
+                    </div>
+                    <div class="model-stat" id="km_stat">—</div>
+                    <div class="model-bar-wrap">
+                        <div class="model-bar" id="km_bar"></div>
+                    </div>
+                    <p class="model-desc" id="km_desc">—</p>
+                </div>
+
+            </div>
+
+            <!-- Top Anomalies -->
+            <h3 class="section-title">Top 5 Anomaly Records</h3>
+            <div class="anomaly-table-wrap">
+                <table class="anomaly-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User ID</th>
+                            <th>App Usage (min/day)</th>
+                            <th>Screen Time (h/day)</th>
+                            <th>Data Usage (MB/day)</th>
+                            <th>Anomaly Score</th>
+                            <th>Risk</th>
+                        </tr>
+                    </thead>
+                    <tbody id="anomalyRows"></tbody>
+                </table>
+            </div>
+
+            <div class="disclaimer-bar">
+                ⚠️ DriftSense is a research prototype, not a medical diagnostic tool. Consult a healthcare professional if you have concerns about your mental well-being.
+            </div>
+
+            <div class="reset-row">
+                <button class="btn-ghost small" onclick="resetDashboard()">← Upload New Dataset</button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="about" class="page">
+    <div class="about-wrapper">
+
+        <div class="about-hero">
+            <div class="hero-eyebrow"><span class="dot"></span> Academic Research · Final Year Project</div>
+            <h1>About <em>DriftSense</em></h1>
+            <p>A novel unsupervised machine learning framework that detects emotional and cognitive drift through micro-changes in daily smartphone app usage — without ever reading your content.</p>
+            <span class="sdg-pill">🎯 SDG 3: Good Health & Well-Being</span>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-card wide">
+                <h3>The Problem</h3>
+                <p>Mental and cognitive states deteriorate gradually — through subtle shifts that often go unnoticed until they significantly impact productivity or well-being. Traditional monitoring requires cameras, self-reports, or physiological sensors — all invasive and requiring active participation.</p>
+                <p style="margin-top:1rem">With smartphones embedded in daily life, app interaction behavior provides a passive, privacy-preserving lens into these shifts. DriftSense proves that micro-changes in digital habits encode meaningful signals of internal state changes.</p>
+            </div>
+
+            <div class="about-card">
+                <h3>Technical Stack</h3>
+                <ul class="tech-list">
+                    <li><span class="tl-label">Detection</span> Isolation Forest (sklearn)</li>
+                    <li><span class="tl-label">Deep Learning</span> Autoencoder (TensorFlow/Keras)</li>
+                    <li><span class="tl-label">Clustering</span> KMeans (sklearn)</li>
+                    <li><span class="tl-label">Backend</span> FastAPI + Uvicorn</li>
+                    <li><span class="tl-label">Frontend</span> Vanilla JS + Chart.js</li>
+                </ul>
+            </div>
+
+            <div class="about-card">
+                <h3>Privacy Guarantees</h3>
+                <ul class="tech-list">
+                    <li><span class="tl-label">✅</span> Only metadata collected</li>
+                    <li><span class="tl-label">✅</span> No app names or content</li>
+                    <li><span class="tl-label">✅</span> No messages or personal data</li>
+                    <li><span class="tl-label">✅</span> On-device processing possible</li>
+                    <li><span class="tl-label">✅</span> Unsupervised — no labels needed</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="pipeline-section">
+            <h3>How It Works</h3>
+            <div class="pipeline">
+                <div class="pipe-step">
+                    <div class="pipe-num">01</div>
+                    <h4>Metadata Collection</h4>
+                    <p>Timestamps, session durations, switching frequency — no content.</p>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step">
+                    <div class="pipe-num">02</div>
+                    <h4>Feature Extraction</h4>
+                    <p>App switching rate, session variance, circadian consistency, time-of-day entropy.</p>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step">
+                    <div class="pipe-num">03</div>
+                    <h4>Baseline Learning</h4>
+                    <p>Isolation Forest + Autoencoder learn your personal normal — no training labels.</p>
+                </div>
+                <div class="pipe-arrow">→</div>
+                <div class="pipe-step">
+                    <div class="pipe-num">04</div>
+                    <h4>Drift Detection</h4>
+                    <p>Persistent multi-feature deviations trigger drift alerts. Momentary anomalies filtered.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="team-card">
+            <div class="team-label">Research Team</div>
+            <div class="team-names">
+                <div class="team-person">
+                    <div class="person-avatar">NK</div>
+                    <div>
+                        <div class="person-name">Neha Lilly Kishor</div>
+                        <div class="person-role">ML Engineer · Final Year</div>
+                    </div>
+                </div>
+                <div class="team-person">
+                    <div class="person-avatar">TR</div>
+                    <div>
+                        <div class="person-name">Tessa Theresa Ranjith</div>
+                        <div class="person-role">ML Engineer · Final Year</div>
+                    </div>
+                </div>
+            </div>
+            <p class="team-project">Honours Project in Machine Learning & Digital Health</p>
+        </div>
+
+    </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
